@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Animated Website - Multi Wallpaper Options</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=Roboto:wght@300;400;500;700;900&family=Montserrat:wght@300;400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            overflow-x: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .custom-bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            opacity: 0.3;
+            transition: all 0.5s ease;
+        }
+        
+        .perspective-container {
+            perspective: 1500px;
+        }
+        
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .floating {
+            animation: floating 4s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% {
+                transform: translateY(0px) rotateZ(0deg);
+            }
+            50% {
+                transform: translateY(-30px) rotateZ(10deg);
+            }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        @keyframes particle-float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(50px);
+                opacity: 0;
+            }
+        }
+        
+        .pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        .customizer-panel {
+            position: fixed;
+            right: -450px;
+            top: 0;
+            width: 450px;
+            height: 100vh;
+            z-index: 10000;
+            transition: right 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            overflow-y: auto;
+        }
+        
+        .customizer-panel.open {
+            right: 0;
+        }
+        
+        .customizer-toggle {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 9999;
+            animation: pulse-button 2s infinite;
+        }
+        
+        @keyframes pulse-button {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 15px rgba(167, 139, 250, 0);
+            }
+        }
+        
+        .color-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.active {
+            border-color: white;
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+        
+        .color-option.active::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .wallpaper-option {
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+        
+        .wallpaper-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        .wallpaper-option.active {
+            border-color: #a78bfa;
+            box-shadow: 0 0 30px rgba(167, 139, 250, 0.6);
+        }
+        
+        .wallpaper-option.active::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            color: white;
+            background: rgba(167, 139, 250, 0.9);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .wallpaper-category {
+            margin-bottom: 20px;
+        }
+        
+        .category-header {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+        }
+        
+        .category-header:hover {
+            background: rgba(167, 139, 250, 0.1);
+        }
+        
+        .category-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .category-content.expanded {
+            max-height: 1000px;
+        }
+        
+        .wallpaper-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .wallpaper-search {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .wallpaper-search input {
+            width: 100%;
+            padding: 12px 16px 12px 45px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .wallpaper-search input:focus {
+            border-color: #a78bfa;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+        }
+        
+        .wallpaper-search i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a78bfa;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #4b5563;
+            transition: 0.4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        
+        .slider-container {
+            position: relative;
+            margin-top: 10px;
+        }
+        
+        .slider-value {
+            position: absolute;
+            right: 0;
+            top: -25px;
+            font-size: 12px;
+            color: #a78bfa;
+            font-weight: 600;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(167, 139, 250, 0.5);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(167, 139, 250, 0.5);
+            border: none;
+        }
+        
+        .preset-option {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .preset-option:hover {
+            transform: scale(1.05);
+            border-color: #a78bfa;
+        }
+        
+        .preset-option.active {
+            border-color: #a78bfa;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.5);
+        }
+        
+        .wallpaper-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .control-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+            text-align: center;
+        }
+        
+        .control-btn:hover {
+            background: rgba(167, 139, 250, 0.2);
+            border-color: #a78bfa;
+        }
+        
+        .control-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #a78bfa;
+        }
+        
+        .slideshow-timer {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        
+        .slideshow-timer.active {
+            display: flex;
+        }
+        
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+        
+        .upload-area:hover {
+            border-color: #a78bfa;
+            background: rgba(167, 139, 250, 0.1);
+        }
+        
+        .upload-area.dragover {
+            border-color: #a78bfa;
+            background: rgba(167, 139, 250, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .customizer-panel {
+                width: 100%;
+                right: -100%;
+            }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 10001;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .shine {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .shine::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .shine:hover::before {
+            left: 100%;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .wallpaper-preview {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10002;
+            background: rgba(0,0,0,0.9);
+            padding: 20px;
+            border-radius: 20px;
+            display: none;
+        }
+        
+        .wallpaper-preview.active {
+            display: block;
+        }
+        
+        .wallpaper-preview img {
+            max-width: 80vw;
+            max-height: 80vh;
+            border-radius: 12px;
+        }
+        
+        .telegram-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9998;
+            animation: telegram-pulse 2s infinite;
+        }
+        
+        @keyframes telegram-pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(42, 171, 238, 0.7);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 20px rgba(42, 171, 238, 0);
+            }
+        }
+        
+        .telegram-float:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .telegram-tooltip {
+            position: absolute;
+            bottom: 100%;
+            right: 0;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            white-space: nowrap;
+            margin-bottom: 10px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .telegram-float:hover .telegram-tooltip {
+            opacity: 1;
+        }
+        
+        .telegram-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            right: 20px;
+            border: 6px solid transparent;
+            border-top-color: rgba(0, 0, 0, 0.9);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white">
+
+    <!-- Custom Background Overlay -->
+    <div id="custom-bg-overlay" class="custom-bg-overlay"></div>
+
+    <!-- Particle Background -->
+    <div id="particles-container" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Telegram Floating Button -->
+    <a href="https://t.me/Bankai_541" target="_blank" class="telegram-float glass-effect w-16 h-16 rounded-full flex items-center justify-center text-3xl hover:scale-110 transition-all">
+        <span class="telegram-tooltip">Contact me on Telegram<br><strong>@Bankai_541</strong></span>
+        <i class="fab fa-telegram" style="color: #2AABEE;"></i>
+    </a>
+
+    <!-- Notification -->
+    <div id="notification" class="notification glass-effect px-6 py-3 rounded-lg">
+        <div class="flex items-center gap-3">
+            <i class="fas fa-check-circle text-green-400 text-xl"></i>
+            <span id="notification-text" class="font-semibold"></span>
+        </div>
+    </div>
+
+    <!-- Wallpaper Preview Modal -->
+    <div id="wallpaper-preview" class="wallpaper-preview">
+        <div class="relative">
+            <button onclick="closePreview()" class="absolute -top-2 -right-2 w-8 h-8 bg-red-500 rounded-full flex items-center justify-center text-white hover:bg-red-600">
+                <i class="fas fa-times"></i>
+            </button>
+            <img id="preview-image" src="" alt="Preview">
+            <div class="flex gap-3 mt-4">
+                <button onclick="setPreviewAsWallpaper()" class="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 px-4 py-2 rounded-lg hover:scale-105 transition-transform">
+                    Set as Wallpaper
+                </button>
+                <button onclick="closePreview()" class="flex-1 glass-effect px-4 py-2 rounded-lg hover:scale-105 transition-transform">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customizer Toggle Button -->
+    <button class="customizer-toggle glass-effect w-14 h-14 rounded-full flex items-center justify-center text-2xl hover:scale-110 transition-transform" onclick="toggleCustomizer()">
+        <i class="fas fa-cog"></i>
+    </button>
+
+    <!-- Customizer Panel -->
+    <div id="customizer-panel" class="customizer-panel glass-effect p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-2xl font-bold gradient-text">Design Studio</h3>
+            <button onclick="toggleCustomizer()" class="text-2xl hover:text-purple-400 transition-colors">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Color Schemes -->
+        <div class="mb-8">
+            <h4 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <i class="fas fa-palette"></i> Color Scheme
+            </h4>
+            <div class="grid grid-cols-4 gap-3">
+                <div class="color-option active" data-scheme="purple" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" title="Purple Dream"></div>
+                <div class="color-option" data-scheme="pink" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);" title="Pink Sunset"></div>
+                <div class="color-option" data-scheme="blue" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);" title="Ocean Blue"></div>
+                <div class="color-option" data-scheme="green" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);" title="Emerald"></div>
+                <div class="color-option" data-scheme="sunset" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);" title="Sunset"></div>
+                <div class="color-option" data-scheme="ocean" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);" title="Deep Ocean"></div>
+                <div class="color-option" data-scheme="pastel" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);" title="Pastel"></div>
+                <div class="color-option" data-scheme="orange" style="background: linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%);" title="Orange Crush"></div>
+            </div>
+        </div>
+
+        <!-- Font Selection -->
+        <div class="mb-8">
+            <h4 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <i class="fas fa-font"></i> Typography
+            </h4>
+            <select id="font-selector" class="w-full glass-effect px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <option value="Inter">Inter (Default)</option>
+                <option value="Poppins">Poppins</option>
+                <option value="Roboto">Roboto</option>
+                <option value="Montserrat">Montserrat</option>
+                <option value="Open Sans">Open Sans</option>
+            </select>
+        </div>
+
+        <!-- Background Opacity -->
+        <div class="mb-8">
+            <h4 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <i class="fas fa-eye"></i> Wallpaper Opacity
+            </h4>
+            <div class="slider-container">
+                <span class="slider-value" id="opacity-value">30%</span>
+                <input type="range" id="bg-opacity" min="0" max="100" step="5" value="30">
+            </div>
+            <div class="flex justify-between text-xs text-gray-400 mt-2">
+                <span>Transparent</span>
+                <span>Solid</span>
+            </div>
+        </div>
+
+        <!-- Multi Wallpaper Section -->
+        <div class="mb-8">
+            <h4 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <i class="fas fa-images"></i> Multi Wallpaper Studio
+            </h4>
+            
+            <!-- Wallpaper Controls -->
+            <div class="wallpaper-controls">
+                <button class="control-btn" onclick="randomWallpaper()">
+                    <i class="fas fa-random"></i><br>Random
+                </button>
+                <button class="control-btn" id="slideshow-btn" onclick="toggleSlideshow()">
+                    <i class="fas fa-play"></i><br>Slideshow
+                </button>
+                <button class="control-btn" onclick="clearWallpaper()">
+                    <i class="fas fa-times"></i><br>Clear
+                </button>
+            </div>
+
+            <!-- Slideshow Timer -->
+            <div id="slideshow-timer" class="slideshow-timer">
+                <span>Change every:</span>
+                <select id="slideshow-interval" class="glass-effect px-2 py-1 rounded text-sm">
+                    <option value="5">5 sec</option>
+                    <option value="10" selected>10 sec</option>
+                    <option value="30">30 sec</option>
+                    <option value="60">1 min</option>
+                    <option value="300">5 min</option>
+                </select>
+            </div>
+
+            <!-- Wallpaper Search -->
+            <div class="wallpaper-search">
+                <i class="fas fa-search"></i>
+                <input type="text" id="wallpaper-search" placeholder="Search wallpapers..." onkeyup="searchWallpapers()">
+            </div>
+
+            <!-- Upload Custom Wallpaper -->
+            <div class="upload-area" onclick="document.getElementById('file-input').click()" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                <i class="fas fa-cloud-upload-alt text-2xl mb-2 text-purple-400"></i>
+                <p class="text-sm">Upload Custom Wallpaper</p>
+                <p class="text-xs text-gray-400">Click or drag & drop</p>
+                <input type="file" id="file-input" accept="image/*" style="display: none;" onchange="handleFileUpload(event)">
+            </div>
+
+            <!-- Wallpaper Categories -->
+            <div id="wallpaper-categories">
+                <!-- Abstract Category -->
+                <div class="wallpaper-category">
+                    <div class="category-header glass-effect" onclick="toggleCategory('abstract')">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold flex items-center gap-2">
+                                <i class="fas fa-shapes text-purple-400"></i> Abstract (12)
+                            </span>
+                            <i class="fas fa-chevron-down transition-transform" id="abstract-arrow"></i>
+                        </div>
+                    </div>
+                    <div class="category-content" id="abstract-content">
+                        <div class="wallpaper-grid">
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1920&h=1080&fit=crop" data-category="abstract" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&h=300&fit=crop" alt="Abstract 1" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=1920&h=1080&fit=crop" data-category="abstract" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=400&h=300&fit=crop" alt="Abstract 2" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=1920&h=1080&fit=crop" data-category="abstract" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=400&h=300&fit=crop" alt="Abstract 3" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=1920&h=1080&fit=crop" data-category="abstract" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=400&h=300&fit=crop" alt="Abstract 4" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1617791160505-6f00504e3519?w=1920&h=1080&fit=crop" data-category="abstract" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1617791160505-6f00504e3519?w=400&h=300&fit=crop" alt="Abstract 5" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1557672172-298e090bd0f1?w=1920&h=1080&fit=crop" data-category="abstract" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1557672172-298e090bd0f1?w=400&h=300&fit=crop" alt="Abstract 6" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nature Category -->
+                <div class="wallpaper-category">
+                    <div class="category-header glass-effect" onclick="toggleCategory('nature')">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold flex items-center gap-2">
+                                <i class="fas fa-leaf text-green-400"></i> Nature (10)
+                            </span>
+                            <i class="fas fa-chevron-down transition-transform" id="nature-arrow"></i>
+                        </div>
+                    </div>
+                    <div class="category-content" id="nature-content">
+                        <div class="wallpaper-grid">
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop" data-category="nature" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop" alt="Mountain" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&h=1080&fit=crop" data-category="nature" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=300&fit=crop" alt="Forest" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=1920&h=1080&fit=crop" data-category="nature" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=400&h=300&fit=crop" alt="Lake" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop" data-category="nature" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop" alt="Sunset" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1920&h=1080&fit=crop" data-category="nature" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=400&h=300&fit=crop" alt="Ocean" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1920&h=1080&fit=crop" data-category="nature" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=300&fit=crop" alt="Field" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Space Category -->
+                <div class="wallpaper-category">
+                    <div class="category-header glass-effect" onclick="toggleCategory('space')">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold flex items-center gap-2">
+                                <i class="fas fa-rocket text-blue-400"></i> Space (8)
+                            </span>
+                            <i class="fas fa-chevron-down transition-transform" id="space-arrow"></i>
+                        </div>
+                    </div>
+                    <div class="category-content" id="space-content">
+                        <div class="wallpaper-grid">
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=1920&h=1080&fit=crop" data-category="space" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=400&h=300&fit=crop" alt="Galaxy" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=1920&h=1080&fit=crop" data-category="space" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400&h=300&fit=crop" alt="Stars" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1920&h=1080&fit=crop" data-category="space" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=400&h=300&fit=crop" alt="Earth" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1502134249126-9f3755a50d78?w=1920&h=1080&fit=crop" data-category="space" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1502134249126-9f3755a50d78?w=400&h=300&fit=crop" alt="Nebula" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Architecture Category -->
+                <div class="wallpaper-category">
+                    <div class="category-header glass-effect" onclick="toggleCategory('architecture')">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold flex items-center gap-2">
+                                <i class="fas fa-building text-orange-400"></i> Architecture (6)
+                            </span>
+                            <i class="fas fa-chevron-down transition-transform" id="architecture-arrow"></i>
+                        </div>
+                    </div>
+                    <div class="category-content" id="architecture-content">
+                        <div class="wallpaper-grid">
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=1920&h=1080&fit=crop" data-category="architecture" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400&h=300&fit=crop" alt="Modern Building" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1920&h=1080&fit=crop" data-category="architecture" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&h=300&fit=crop" alt="Skyscraper" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1920&h=1080&fit=crop" data-category="architecture" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=400&h=300&fit=crop" alt="Bridge" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=1920&h=1080&fit=crop" data-category="architecture" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=400&h=300&fit=crop" alt="Cathedral" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Technology Category -->
+                <div class="wallpaper-category">
+                    <div class="category-header glass-effect" onclick="toggleCategory('technology')">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold flex items-center gap-2">
+                                <i class="fas fa-microchip text-cyan-400"></i> Technology (8)
+                            </span>
+                            <i class="fas fa-chevron-down transition-transform" id="technology-arrow"></i>
+                        </div>
+                    </div>
+                    <div class="category-content" id="technology-content">
+                        <div class="wallpaper-grid">
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=1920&h=1080&fit=crop" data-category="technology" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=400&h=300&fit=crop" alt="Circuit" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1920&h=1080&fit=crop" data-category="technology" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=400&h=300&fit=crop" alt="Code" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1920&h=1080&fit=crop" data-category="technology" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=400&h=300&fit=crop" alt="Data" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                            <div class="wallpaper-option" data-wallpaper="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1920&h=1080&fit=crop" data-category="technology" onclick="previewWallpaper(this)">
+                                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400&h=300&fit=crop" alt="Server" class="w-full h-24 object-cover rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Particle Effects -->
+        <div class="mb-8">
+            <h4 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <i class="fas fa-star"></i> Particle Effects
+            </h4>
+            <div class="flex items-center justify-between glass-effect px-4 py-3 rounded-lg">
+                <span>Enable Particles</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="particle-toggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- 3D Effects -->
+        <div class="mb-8">
+            <h4 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <i class="fas fa-cube"></i> 3D Card Effects
+            </h4>
+            <div class="flex items-center justify-between glass-effect px-4 py-3 rounded-lg">
+                <span>Enable 3D Tilt</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="tilt-toggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <button onclick="resetCustomization()" class="w-full bg-gradient-to-r from-red-600 to-pink-600 px-6 py-3 rounded-full font-semibold hover:scale-105 transition-transform mb-4">
+            <i class="fas fa-undo mr-2"></i> Reset to Default
+        </button>
+
+        <!-- Export Settings -->
+        <button onclick="exportSettings()" class="w-full glass-effect px-6 py-3 rounded-full font-semibold hover:scale-105 transition-transform">
+            <i class="fas fa-download mr-2"></i> Export Settings
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-effect transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="text-2xl font-bold gradient-text cursor-pointer hover:scale-110 transition-transform">3D website create by bankai ♥️</div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="hover:text-purple-400 transition-colors">Home</a>
+                    <a href="#features" class="hover:text-purple-400 transition-colors">Features</a>
+                    <a href="#gallery" class="hover:text-purple-400 transition-colors">Gallery</a>
+                    <a href="#contact" class="hover:text-purple-400 transition-colors">Contact</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex items-center justify-center relative overflow-hidden pt-20 px-4 sm:px-6 lg:px-8">
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="absolute w-96 h-96 sm:w-[500px] sm:h-[500px] bg-purple-500 rounded-full blur-3xl opacity-20 -top-48 -left-48 floating"></div>
+            <div class="absolute w-96 h-96 sm:w-[500px] sm:h-[500px] bg-blue-500 rounded-full blur-3xl opacity-20 -bottom-48 -right-48 floating" style="animation-delay: 1s;"></div>
+        </div>
+        
+        <div class="max-w-6xl mx-auto text-center relative z-10">
+            <div class="relative inline-block mb-6">
+                <div class="absolute inset-0 pulse-ring bg-purple-500 rounded-full"></div>
+                <h1 class="text-5xl md:text-7xl font-black mb-6 relative">
+                    Experience the <span class="gradient-text">Future</span>
+                </h1>
+            </div>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8 px-4">
+                Immersive 3D animations with multi-wallpaper customization
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center px-4">
+                <button class="shine bg-gradient-to-r from-purple-600 to-blue-600 px-8 py-4 rounded-full font-semibold hover:scale-105 transition-transform" onclick="openModal()">
+                    Get Started
+                </button>
+                <button class="shine glass-effect px-8 py-4 rounded-full font-semibold hover:scale-105 transition-transform" onclick="toggleCustomizer()">
+                    <i class="fas fa-paint-brush mr-2"></i> Customize Design
+                </button>
+            </div>
+            
+            <!-- 3D Floating Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-20 perspective-container px-4">
+                <div class="card-3d glass-effect p-8 rounded-2xl cursor-pointer" data-aos="flip-left">
+                    <div class="text-5xl mb-4">🚀</div>
+                    <h3 class="text-xl font-bold mb-2">Fast Performance</h3>
+                    <p class="text-gray-300">Lightning-fast load times</p>
+                </div>
+                <div class="card-3d glass-effect p-8 rounded-2xl cursor-pointer" data-aos="flip-left" data-aos-delay="200">
+                    <div class="text-5xl mb-4">✨</div>
+                    <h3 class="text-xl font-bold mb-2">Smooth Animations</h3>
+                    <p class="text-gray-300">Buttery smooth 60fps</p>
+                </div>
+                <div class="card-3d glass-effect p-8 rounded-2xl cursor-pointer sm:col-span-2 lg:col-span-1" data-aos="flip-left" data-aos-delay="400">
+                    <div class="text-5xl mb-4">🎨</div>
+                    <h3 class="text-xl font-bold mb-2">Multi Wallpapers</h3>
+                    <p class="text-gray-300">Hundreds of wallpapers</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-32 px-4 sm:px-6 lg:px-8 relative">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-5xl font-black text-center mb-16" data-aos="fade-up">
+                Powerful <span class="gradient-text">Features</span>
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="perspective-container" data-aos="fade-right">
+                    <div class="card-3d glass-effect p-10 rounded-3xl cursor-pointer shine">
+                        <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center mb-6 floating">
+                            <i class="fas fa-images text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Multi Wallpaper System</h3>
+                        <p class="text-gray-300 leading-relaxed">Choose from hundreds of categorized wallpapers with slideshow mode.</p>
+                    </div>
+                </div>
+                
+                <div class="perspective-container" data-aos="fade-left">
+                    <div class="card-3d glass-effect p-10 rounded-3xl cursor-pointer shine">
+                        <div class="w-16 h-16 bg-gradient-to-br from-pink-500 to-purple-500 rounded-2xl flex items-center justify-center mb-6 floating" style="animation-delay: 0.5s;">
+                            <i class="fas fa-search text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Smart Search</h3>
+                        <p class="text-gray-300 leading-relaxed">Find the perfect wallpaper with intelligent search and filtering.</p>
+                    </div>
+                </div>
+                
+                <div class="perspective-container" data-aos="fade-right">
+                    <div class="card-3d glass-effect p-10 rounded-3xl cursor-pointer shine">
+                        <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center mb-6 floating" style="animation-delay: 1s;">
+                            <i class="fas fa-upload text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Custom Upload</h3>
+                        <p class="text-gray-300 leading-relaxed">Upload your own images and use them as custom wallpapers.</p>
+                    </div>
+                </div>
+                
+                <div class="perspective-container" data-aos="fade-left">
+                    <div class="card-3d glass-effect p-10 rounded-3xl cursor-pointer shine">
+                        <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mb-6 floating" style="animation-delay: 1.5s;">
+                            <i class="fas fa-play text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Auto Slideshow</h3>
+                        <p class="text-gray-300 leading-relaxed">Automatic wallpaper rotation with customizable timing intervals.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="py-32 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto relative z-10">
+            <h2 class="text-5xl font-black text-center mb-4" data-aos="fade-up">
+                Visual <span class="gradient-text">Gallery</span>
+            </h2>
+            <p class="text-center text-gray-400 mb-16" data-aos="fade-up" data-aos-delay="100">
+                <i class="fas fa-info-circle mr-2"></i> Click any image to preview and set as wallpaper
+            </p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="perspective-container" data-aos="zoom-in">
+                    <div class="card-3d relative h-80 rounded-2xl overflow-hidden cursor-pointer shine gallery-item" data-wallpaper="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1920&h=1080&fit=crop" onclick="previewWallpaper(this)">
+                        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=600&fit=crop" alt="Abstract" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-6">
+                            <h3 class="text-xl font-bold">Abstract Forms</h3>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="perspective-container" data-aos="zoom-in" data-aos-delay="100">
+                    <div class="card-3d relative h-80 rounded-2xl overflow-hidden cursor-pointer shine gallery-item" data-wallpaper="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=1920&h=1080&fit=crop" onclick="previewWallpaper(this)">
+                        <img src="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=800&h=600&fit=crop" alt="Geometric" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-6">
+                            <h3 class="text-xl font-bold">Geometric Patterns</h3>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="perspective-container sm:col-span-2 lg:col-span-1" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="card-3d relative h-80 rounded-2xl overflow-hidden cursor-pointer shine gallery-item" data-wallpaper="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=1920&h=1080&fit=crop" onclick="previewWallpaper(this)">
+                        <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&h=600&fit=crop" alt="Digital" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-6">
+                            <h3 class="text-xl font-bold">Digital Landscapes</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-32 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="perspective-container" data-aos="fade-up">
+                <div class="card-3d glass-effect p-16 rounded-3xl">
+                    <h2 class="text-5xl font-black mb-6 text-center">
+                        Ready to <span class="gradient-text">Get Started?</span>
+                    </h2>
+                    <p class="text-xl text-gray-300 mb-8 text-center">
+                        Transform your web presence with stunning 3D animations and multi-wallpaper system
+                    </p>
+                    
+                    <form class="space-y-4 mb-8">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input type="text" placeholder="Your Name" class="glass-effect px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <input type="email" placeholder="Your Email" class="glass-effect px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <textarea placeholder="Your Message" rows="4" class="w-full glass-effect px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                        <button type="submit" class="w-full shine bg-gradient-to-r from-purple-600 to-blue-600 px-6 py-4 rounded-full font-semibold hover:scale-105 transition-transform">
+                            Send Message
+                        </button>
+                    </form>
+                    
+                    <div class="flex justify-center gap-6">
+                        <a href="https://t.me/Bankai_541" target="_blank" class="w-12 h-12 glass-effect rounded-full flex items-center justify-center hover:scale-110 transition-transform group relative">
+                            <i class="fab fa-telegram text-xl" style="color: #2AABEE;"></i>
+                            <span class="absolute bottom-full mb-2 px-3 py-1 bg-black/90 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">@Bankai_541</span>
+                        </a>
+                        <a href="#" class="w-12 h-12 glass-effect rounded-full flex items-center justify-center hover:scale-110 transition-transform">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="w-12 h-12 glass-effect rounded-full flex items-center justify-center hover:scale-110 transition-transform">
+                            <i class="fab fa-github text-xl"></i>
+                        </a>
+                        <a href="#" class="w-12 h-12 glass-effect rounded-full flex items-center justify-center hover:scale-110 transition-transform">
+                            <i class="fab fa-linkedin text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="glass-effect p-12 rounded-3xl max-w-md mx-4 relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-2xl hover:text-purple-400">&times;</button>
+            <h3 class="text-3xl font-black mb-4 gradient-text">Get Started!</h3>
+            <p class="text-gray-300 mb-6">Fill out the form and we'll contact you.</p>
+            <form class="space-y-4">
+                <input type="text" placeholder="Full Name" class="w-full glass-effect px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <input type="email" placeholder="Email" class="w-full glass-effect px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 px-6 py-3 rounded-full font-semibold hover:scale-105 transition-transform">
+                    Submit
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 1000,
+            once: false,
+            mirror: true
+        });
+
+        // GSAP Setup
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Customization State
+        let customState = {
+            colorScheme: 'purple',
+            font: 'Inter',
+            bgOpacity: 30,
+            wallpaper: '',
+            particlesEnabled: true,
+            tiltEnabled: true,
+            slideshowEnabled: false,
+            slideshowInterval: 10
+        };
+
+        // Wallpaper collections
+        const wallpaperCollections = {
+            abstract: [
+                'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1617791160505-6f00504e3519?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1557672172-298e090bd0f1?w=1920&h=1080&fit=crop'
+            ],
+            nature: [
+                'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1920&h=1080&fit=crop'
+            ],
+            space: [
+                'https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1502134249126-9f3755a50d78?w=1920&h=1080&fit=crop'
+            ],
+            architecture: [
+                'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=1920&h=1080&fit=crop'
+            ],
+            technology: [
+                'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1920&h=1080&fit=crop',
+                'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1920&h=1080&fit=crop'
+            ]
+        };
+
+        let slideshowTimer = null;
+        let currentPreviewWallpaper = '';
+
+        // Color Schemes
+        const colorSchemes = {
+            purple: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            pink: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+            blue: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+            green: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+            sunset: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+            ocean: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+            pastel: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+            orange: 'linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%)'
+        };
+
+        // Show Notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notification-text');
+            text.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Toggle Customizer
+        function toggleCustomizer() {
+            document.getElementById('customizer-panel').classList.toggle('open');
+        }
+
+        // Toggle Category
+        function toggleCategory(category) {
+            const content = document.getElementById(category + '-content');
+            const arrow = document.getElementById(category + '-arrow');
+            
+            content.classList.toggle('expanded');
+            arrow.style.transform = content.classList.contains('expanded') ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        // Preview Wallpaper
+        function previewWallpaper(element) {
+            const wallpaper = element.getAttribute('data-wallpaper');
+            currentPreviewWallpaper = wallpaper;
+            document.getElementById('preview-image').src = wallpaper;
+            document.getElementById('wallpaper-preview').classList.add('active');
+        }
+
+        // Close Preview
+        function closePreview() {
+            document.getElementById('wallpaper-preview').classList.remove('active');
+        }
+
+        // Set Preview as Wallpaper
+        function setPreviewAsWallpaper() {
+            setWallpaper(currentPreviewWallpaper);
+            closePreview();
+        }
+
+        // Set Wallpaper
+        function setWallpaper(wallpaper) {
+            customState.wallpaper = wallpaper;
+            const overlay = document.getElementById('custom-bg-overlay');
+            
+            if (wallpaper) {
+                overlay.style.backgroundImage = `url('${wallpaper}')`;
+                showNotification('Wallpaper set successfully!');
+                
+                // Mark as active
+                document.querySelectorAll('.wallpaper-option').forEach(o => o.classList.remove('active'));
+                document.querySelectorAll(`[data-wallpaper="${wallpaper}"]`).forEach(o => o.classList.add('active'));
+            } else {
+                overlay.style.backgroundImage = 'none';
+                showNotification('Wallpaper removed!');
+            }
+            
+            saveSettings();
+        }
+
+        // Random Wallpaper
+        function randomWallpaper() {
+            const allWallpapers = Object.values(wallpaperCollections).flat();
+            const randomIndex = Math.floor(Math.random() * allWallpapers.length);
+            const randomWallpaper = allWallpapers[randomIndex];
+            setWallpaper(randomWallpaper);
+            showNotification('Random wallpaper applied!');
+        }
+
+        // Clear Wallpaper
+        function clearWallpaper() {
+            setWallpaper('');
+            document.querySelectorAll('.wallpaper-option').forEach(o => o.classList.remove('active'));
+        }
+
+        // Toggle Slideshow
+        function toggleSlideshow() {
+            const btn = document.getElementById('slideshow-btn');
+            const timer = document.getElementById('slideshow-timer');
+            
+            customState.slideshowEnabled = !customState.slideshowEnabled;
+            
+            if (customState.slideshowEnabled) {
+                btn.classList.add('active');
+                btn.innerHTML = '<i class="fas fa-pause"></i><br>Stop';
+                timer.classList.add('active');
+                startSlideshow();
+                showNotification('Slideshow started!');
+            } else {
+                btn.classList.remove('active');
+                btn.innerHTML = '<i class="fas fa-play"></i><br>Slideshow';
+                timer.classList.remove('active');
+                stopSlideshow();
+                showNotification('Slideshow stopped!');
+            }
+            
+            saveSettings();
+        }
+
+        // Start Slideshow
+        function startSlideshow() {
+            if (slideshowTimer) clearInterval(slideshowTimer);
+            
+            const interval = parseInt(document.getElementById('slideshow-interval').value) * 1000;
+            
+            slideshowTimer = setInterval(() => {
+                randomWallpaper();
+            }, interval);
+        }
+
+        // Stop Slideshow
+        function stopSlideshow() {
+            if (slideshowTimer) {
+                clearInterval(slideshowTimer);
+                slideshowTimer = null;
+            }
+        }
+
+        // Search Wallpapers
+        function searchWallpapers() {
+            const query = document.getElementById('wallpaper-search').value.toLowerCase();
+            const categories = document.querySelectorAll('.wallpaper-category');
+            
+            categories.forEach(category => {
+                const categoryName = category.querySelector('.category-header span').textContent.toLowerCase();
+                const wallpapers = category.querySelectorAll('.wallpaper-option');
+                let hasVisibleWallpapers = false;
+                
+                wallpapers.forEach(wallpaper => {
+                    const alt = wallpaper.querySelector('img').alt.toLowerCase();
+                    if (alt.includes(query) || categoryName.includes(query) || query === '') {
+                        wallpaper.style.display = 'block';
+                        hasVisibleWallpapers = true;
+                    } else {
+                        wallpaper.style.display = 'none';
+                    }
+                });
+                
+                category.style.display = hasVisibleWallpapers || query === '' ? 'block' : 'none';
+            });
+        }
+
+        // Handle File Upload
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    setWallpaper(e.target.result);
+                    showNotification('Custom wallpaper uploaded!');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Handle Drag and Drop
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('dragover');
+        }
+
+        function handleDragLeave(event) {
+            event.currentTarget.classList.remove('dragover');
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('dragover');
+            
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        setWallpaper(e.target.result);
+                        showNotification('Custom wallpaper uploaded via drag & drop!');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        // Color Scheme Selection
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const scheme = this.getAttribute('data-scheme');
+                document.querySelectorAll('.color-option').forEach(o => o.classList.remove('active'));
+                this.classList.add('active');
+                
+                customState.colorScheme = scheme;
+                document.querySelectorAll('.gradient-text').forEach(el => {
+                    el.style.background = colorSchemes[scheme];
+                    el.style.webkitBackgroundClip = 'text';
+                    el.style.webkitTextFillColor = 'transparent';
+                });
+                
+                saveSettings();
+                showNotification(`Color scheme changed to ${scheme}!`);
+            });
+        });
+
+        // Font Selection
+        document.getElementById('font-selector').addEventListener('change', function() {
+            const font = this.value;
+            customState.font = font;
+            document.body.style.fontFamily = `'${font}', sans-serif`;
+            saveSettings();
+            showNotification(`Font changed to ${font}!`);
+        });
+
+        // Background Opacity
+        document.getElementById('bg-opacity').addEventListener('input', function() {
+            const value = this.value;
+            customState.bgOpacity = value;
+            document.getElementById('opacity-value').textContent = value + '%';
+            document.getElementById('custom-bg-overlay').style.opacity = value / 100;
+            saveSettings();
+        });
+
+        // Slideshow Interval Change
+        document.getElementById('slideshow-interval').addEventListener('change', function() {
+            customState.slideshowInterval = parseInt(this.value);
+            if (customState.slideshowEnabled) {
+                startSlideshow();
+            }
+            saveSettings();
+        });
+
+        // Particle Toggle
+        document.getElementById('particle-toggle').addEventListener('change', function() {
+            customState.particlesEnabled = this.checked;
+            document.getElementById('particles-container').style.display = this.checked ? 'block' : 'none';
+            saveSettings();
+            showNotification(this.checked ? 'Particles enabled!' : 'Particles disabled!');
+        });
+
+        // Tilt Toggle
+        document.getElementById('tilt-toggle').addEventListener('change', function() {
+            customState.tiltEnabled = this.checked;
+            saveSettings();
+            showNotification(this.checked ? '3D tilt enabled!' : '3D tilt disabled!');
+        });
+
+        // Save Settings
+        function saveSettings() {
+            localStorage.setItem('customSettings', JSON.stringify(customState));
+        }
+
+        // Load Settings
+        function loadSettings() {
+            const saved = localStorage.getItem('customSettings');
+            if (saved) {
+                customState = JSON.parse(saved);
+                
+                // Apply saved settings
+                document.getElementById('font-selector').value = customState.font;
+                document.getElementById('bg-opacity').value = customState.bgOpacity;
+                document.getElementById('slideshow-interval').value = customState.slideshowInterval;
+                document.getElementById('particle-toggle').checked = customState.particlesEnabled;
+                document.getElementById('tilt-toggle').checked = customState.tiltEnabled;
+                
+                // Trigger all changes
+                document.getElementById('font-selector').dispatchEvent(new Event('change'));
+                document.getElementById('bg-opacity').dispatchEvent(new Event('input'));
+                
+                // Apply color scheme
+                document.querySelectorAll('.color-option').forEach(option => {
+                    if (option.getAttribute('data-scheme') === customState.colorScheme) {
+                        option.click();
+                    }
+                });
+                
+                // Apply wallpaper
+                if (customState.wallpaper) {
+                    setWallpaper(customState.wallpaper);
+                }
+                
+                // Apply slideshow
+                if (customState.slideshowEnabled) {
+                    toggleSlideshow();
+                }
+            }
+        }
+
+        // Reset Customization
+        function resetCustomization() {
+            customState = {
+                colorScheme: 'purple',
+                font: 'Inter',
+                bgOpacity: 30,
+                wallpaper: '',
+                particlesEnabled: true,
+                tiltEnabled: true,
+                slideshowEnabled: false,
+                slideshowInterval: 10
+            };
+            
+            localStorage.removeItem('customSettings');
+            location.reload();
+        }
+
+        // Export Settings
+        function exportSettings() {
+            const dataStr = JSON.stringify(customState, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'wallpaper-settings.json';
+            link.click();
+            showNotification('Settings exported successfully!');
+        }
+
+        // Particle System
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            setInterval(() => {
+                if (!customState.particlesEnabled) return;
+                
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 5 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.background = `rgba(${Math.random() * 255}, ${Math.random() * 255}, 255, 0.5)`;
+                particle.style.animation = `particle-float ${Math.random() * 10 + 10}s linear`;
+                container.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 20000);
+            }, 300);
+        }
+
+        // 3D Card Tilt Effect
+        document.querySelectorAll('.card-3d').forEach(card => {
+            card.addEventListener('mousemove', function(e) {
+                if (!customState.tiltEnabled) return;
+                
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                
+                this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+            });
+        });
+
+        // Modal Functions
+        function openModal() {
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target.id === 'modal') closeModal();
+        });
+
+        // Initialize
+        loadSettings();
+        createParticles();
+
+        console.log('✅ Multi-wallpaper system with Telegram contact fully activated!');
+    </script>
+</body>
+</html>
